@@ -12,7 +12,7 @@ const remembered = () => { try { return localStorage.getItem('cove-deep') === 'y
 const remember = () => { try { localStorage.setItem('cove-deep', 'yes'); } catch { /* 无痕模式：下次再问 */ } };
 const visible = () => state.entries.filter((entry) => state.deep || entry.rating !== 'adult');
 
-/** 只放真能筛出东西的分类：件数和「全部」一样的不显示。只剩「全部」时整排不显示。 */
+/** 有作品的分类都显示，每件作品都能在某个分类里找到自己。 */
 function chips() {
   const pool = visible(); const box = $('kinds');
   const add = (label, pressed, onClick, extra = '', count = null) => {
@@ -20,7 +20,7 @@ function chips() {
     b.setAttribute('aria-pressed', String(pressed)); b.onclick = onClick; return b;
   };
   const kinds = KIND_CHIPS.map((id) => [id, pool.filter((entry) => matchesKind(entry, id)).length])
-    .filter(([id, count]) => (count > 0 && count < pool.length) || state.kind === id)
+    .filter(([id, count]) => count > 0 || state.kind === id)
     .map(([id, count]) => add(KIND[id], state.kind === id, () => { state.kind = id; render(); }, '', count));
   const deep = state.entries.some((entry) => entry.rating === 'adult') ? add('深水区', state.deep, toggleDeep, ' chip--deep') : null;
   box.replaceChildren(...(kinds.length || deep ? [add('全部', state.kind === 'all', () => { state.kind = 'all'; render(); }, '', pool.length), ...kinds, deep].filter(Boolean) : []));
