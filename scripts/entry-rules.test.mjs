@@ -37,3 +37,28 @@ test('the same GitHub repository is spotted however it is written, adapters exce
   assert.equal(duplicateProblems(twice).length, 1);
   assert.equal(duplicateProblems([good, { ...twice[1], kind: 'adapter', adapts: good.source }]).length, 0);
 });
+
+test('sticker-pack and bubble-pack entries validate pack filenames and allow multiple packs per author source', () => {
+  const stickerPack = {
+    ...good,
+    id: 'cat-stickers',
+    kind: 'sticker-pack',
+    install: { package: 'cats.mimi-stickers.json', sha256: 'b'.repeat(64) },
+  };
+  const secondStickerPack = {
+    ...stickerPack,
+    id: 'dog-stickers',
+    install: { package: 'https://example.com/dogs.mimi-stickers.json', sha256: 'c'.repeat(64) },
+  };
+  const bubblePack = {
+    ...good,
+    id: 'paper-bubbles',
+    kind: 'bubble-pack',
+    install: { package: 'paper.mimi-bubble.json', sha256: 'd'.repeat(64) },
+  };
+  assert.deepEqual(entryProblems(stickerPack, 'cat-stickers'), []);
+  assert.deepEqual(entryProblems(secondStickerPack, 'dog-stickers'), []);
+  assert.deepEqual(entryProblems(bubblePack, 'paper-bubbles'), []);
+  assert.match(entryProblems({ ...stickerPack, install: { package: 'wrong.mimi-app.json', sha256: 'b'.repeat(64) } }, 'cat-stickers').join(), /\.mimi-stickers\.json/u);
+  assert.equal(duplicateProblems([stickerPack, secondStickerPack, bubblePack]).length, 0);
+});

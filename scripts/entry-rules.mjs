@@ -1,6 +1,6 @@
 // What a valid entry looks like. Kept apart from file and network work so it can be tested on its own.
 
-export const KINDS = ['town-plugin', 'remote-mcp', 'web-app', 'self-host', 'adapter'];
+export const KINDS = ['town-plugin', 'remote-mcp', 'web-app', 'self-host', 'adapter', 'sticker-pack', 'bubble-pack'];
 export const RATINGS = ['all', 'adult'];
 const ORIGINS = ['original', 'repost'];
 const ID = /^[a-z0-9][a-z0-9-]{1,47}$/u;
@@ -49,15 +49,26 @@ export function entryProblems(entry, folder) {
   if (entry.kind === 'adapter') need(https(entry.adapts), '适配包要写 adapts：被适配的原作地址');
   const install = entry.install ?? {};
   need(typeof entry.install === 'object' && entry.install !== null, 'install 必填');
+  const localPackagePattern = entry.kind === 'sticker-pack'
+    ? /^[\w.-]+\.mimi-stickers\.json$/u
+    : entry.kind === 'bubble-pack'
+      ? /^[\w.-]+\.mimi-bubble\.json$/u
+      : /^[\w.-]+\.mimi-app\.json$/u;
   const packageOk = install.package === undefined
-    || (https(install.package) || /^[\w.-]+\.mimi-app\.json$/u.test(install.package));
-  need(packageOk, 'install.package 要是 https 地址，或文件夹里的 .mimi-app.json 文件名');
+    || (https(install.package) || localPackagePattern.test(install.package));
+  const expectedExt = entry.kind === 'sticker-pack'
+    ? '.mimi-stickers.json'
+    : entry.kind === 'bubble-pack'
+      ? '.mimi-bubble.json'
+      : '.mimi-app.json';
+  need(packageOk, `install.package 要是 https 地址，或文件夹里的 ${expectedExt} 文件名`);
   need(install.package === undefined || SHA.test(install.sha256 ?? ''), '写了 install.package 就要写 install.sha256（64 位小写十六进制）');
   for (const key of ['mcpUrl', 'webUrl', 'guide', 'webGuide', 'mcpGuide', 'pluginGuide']) {
     need(install[key] === undefined || https(install[key]), `install.${key} 要是 https 地址`);
   }
   need(install.pluginGuide === undefined || Boolean(install.package), '写了 install.pluginGuide 就要提供插件包');
   const has = { 'town-plugin': install.package, 'remote-mcp': install.mcpUrl, 'web-app': install.webUrl, 'self-host': install.guide,
+    'sticker-pack': install.package, 'bubble-pack': install.package,
     adapter: install.package ?? install.mcpUrl ?? install.webUrl ?? install.guide };
   need(Boolean(has[entry.kind]), `kind 是 ${entry.kind} 时，install 里缺少对应的地址`);
   if (entry.license === 'none') need(!(install.package && !https(install.package)), '原作没写许可时，不能把作品文件放进百宝湾');
@@ -68,7 +79,7 @@ export function entryProblems(entry, folder) {
 export function duplicateProblems(entries) {
   const seen = new Map(); const problems = [];
   for (const entry of entries) {
-    if (entry.kind === 'adapter') continue;
+    if (entry.kind === 'adapter' || entry.kind === 'sticker-pack' || entry.kind === 'bubble-pack') continue;
     const key = sourceKey(entry.source);
     if (!key) continue;
     if (seen.has(key)) problems.push(`${entry.id}：和 ${seen.get(key)} 是同一个来源（${key}），已经收录过了`);

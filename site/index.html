@@ -69,7 +69,7 @@ footer a{color:var(--sea)}
 </dialog>
 <div class="toast" id="toast" role="status"></div>
 <script>
-const KIND = { 'town-plugin': '小镇插件', 'remote-mcp': '远程 MCP', 'web-app': '网页小玩意', 'self-host': '需要自己部署', adapter: '适配包' };
+const KIND = { 'town-plugin': '小镇插件', 'sticker-pack': '表情包', 'bubble-pack': '气泡包', 'remote-mcp': '远程 MCP', 'web-app': '网页小玩意', 'self-host': '需要自己部署', adapter: '适配包' };
 const state = { kind: 'all', deep: false, query: '', entries: [] };
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...children) => { const node = Object.assign(document.createElement(tag), props); node.append(...children.filter(Boolean)); return node; };
@@ -117,7 +117,21 @@ function entryPoints(entry) {
   } else if (i.mcpGuide) {
     add('先部署，再连接自己的 MCP 地址。', link('MCP 接入说明', i.mcpGuide));
   }
-  if (i.package) add(`${entry.kind === 'self-host' ? '部署完成后，在' : '在'}小镇「插件中心 → 添加插件 → 从文件安装」导入。`,
+  if (i.package && entry.kind === 'sticker-pack') {
+    const copyBtn = el('button', { type: 'button', textContent: '复制导入链接' });
+    copyBtn.onclick = () => copy(new URL(i.package, location.href).href);
+    add('在小镇「茶馆设置 → 我的表情 → 从链接导入表情包」粘贴，或在「插件中心 → 社区扩展源」一键导入。',
+      el('a', { href: i.package, download: '', textContent: '下载表情包' }),
+      copyBtn,
+      i.pluginGuide && link('使用说明', i.pluginGuide));
+  } else if (i.package && entry.kind === 'bubble-pack') {
+    const copyBtn = el('button', { type: 'button', textContent: '复制导入链接' });
+    copyBtn.onclick = () => copy(new URL(i.package, location.href).href);
+    add('在小镇「茶馆设置 → 气泡样式 → 导入气泡包」或「插件中心 → 社区扩展源」一键导入。',
+      el('a', { href: i.package, download: '', textContent: '下载气泡包' }),
+      copyBtn,
+      i.pluginGuide && link('使用说明', i.pluginGuide));
+  } else if (i.package) add(`${entry.kind === 'self-host' ? '部署完成后，在' : '在'}小镇「插件中心 → 添加插件 → 从文件安装」导入。`,
     el('a', { href: i.package, download: '', textContent: '下载小镇插件' }),
     i.pluginGuide && link('插件使用说明', i.pluginGuide));
   return box;
@@ -125,7 +139,9 @@ function entryPoints(entry) {
 
 function matchesKind(entry, kind) {
   const i = entry.install;
-  const available = { 'town-plugin': i.package, 'remote-mcp': i.mcpUrl || i.mcpGuide,
+  const isAssetPack = entry.kind === 'sticker-pack' || entry.kind === 'bubble-pack';
+  const available = { 'town-plugin': !isAssetPack && i.package, 'sticker-pack': entry.kind === 'sticker-pack',
+    'bubble-pack': entry.kind === 'bubble-pack', 'remote-mcp': i.mcpUrl || i.mcpGuide,
     'web-app': i.webUrl || i.webGuide, 'self-host': i.guide };
   return kind === 'all' || entry.kind === kind || Boolean(available[kind]);
 }
@@ -139,15 +155,18 @@ function card(entry) {
     ? `原作：${entry.author.name}${entry.submitter ? ` · ${entry.kind === 'adapter' ? '适配' : '投稿'}：${entry.submitter}` : ''}`
     : `作者：${entry.author.name}`;
   const notes = [by, `许可：${entry.license === 'none' ? '原作未写许可，仅收录链接' : entry.license}`, `版本 ${entry.version}`, entry.updated];
-  const isTownPlugin = entry.kind === 'town-plugin' || Boolean(entry.install?.package);
+  const isAssetPack = entry.kind === 'sticker-pack' || entry.kind === 'bubble-pack';
+  const isTownPlugin = !isAssetPack && (entry.kind === 'town-plugin' || Boolean(entry.install?.package));
   const body = el('article', { className: `card${adult ? ' adult' : ''}` }, el('h2', { textContent: entry.name }), meta,
     el('p', { textContent: entry.summary }),
     entry.highlights?.length ? el('ul', {}, ...entry.highlights.map((item) => el('li', { textContent: item }))) : null,
     entryPoints(entry),
     entry.screenshot ? el('figure', { className: 'preview' },
-      el('figcaption', { className: 'note', textContent: isTownPlugin
-        ? '插件界面示意图 · 安装后在棉棉云小镇内操作'
-        : '界面示意图' }),
+      el('figcaption', { className: 'note', textContent: isAssetPack
+        ? '预览图 · 导入后在茶馆内使用'
+        : isTownPlugin
+          ? '插件界面示意图 · 安装后在棉棉云小镇内操作'
+          : '界面示意图' }),
       el('img', { src: entry.screenshot, alt: '', loading: 'lazy' })) : null,
     Object.assign(link('查看源码', entry.source), { className: 'source' }),
     el('div', { className: 'note', textContent: notes.join(' · ') }),

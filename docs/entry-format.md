@@ -30,7 +30,7 @@
 | `name` | 是 | 名称，不超过 40 字 |
 | `summary` | 是 | 一句话介绍，不超过 80 字 |
 | `highlights` | 否 | 最多 5 条要点 |
-| `kind` | 是 | `town-plugin` 小镇插件包 · `remote-mcp` 远程 MCP · `web-app` 网页小玩意 · `self-host` 需要自己部署 · `adapter` 适配包 |
+| `kind` | 是 | `town-plugin` 小镇插件包 · `sticker-pack` 表情包 · `bubble-pack` 气泡包 · `remote-mcp` 远程 MCP · `web-app` 网页小玩意 · `self-host` 需要自己部署 · `adapter` 适配包 |
 | `rating` | 是 | `all` 全年龄 · `adult` 深水区 |
 | `author` | 是 | 作者名，以及可选的主页链接；转载时写原作者 |
 | `submitter` | 否 | 转载或适配时，投稿人／适配者 |
@@ -48,7 +48,9 @@
 
 | 类型 | 需要的字段 |
 |---|---|
-| `town-plugin` | `package`：插件包的下载地址（建议 GitHub Releases），或文件夹里的文件名；`sha256`：插件包的指纹 |
+| `town-plugin` | `package`：插件包的下载地址（建议 GitHub Releases），或文件夹里的 `.mimi-app.json` 文件名；`sha256`：文件指纹 |
+| `sticker-pack` | `package`：表情包的下载地址，或文件夹里的 `.mimi-stickers.json` 文件名（支持图床链接轻包或单文件离线包）；`sha256`：文件指纹 |
+| `bubble-pack` | `package`：气泡包的下载地址，或文件夹里的 `.mimi-bubble.json` 文件名；`sha256`：文件指纹 |
 | `remote-mcp` | `mcpUrl`：MCP 地址 |
 | `web-app` | `webUrl`：网页地址 |
 | `self-host` | `guide`：部署说明的地址；可以再写 `package` 和 `sha256`，表示部署好以后还能装的小镇插件包 |
