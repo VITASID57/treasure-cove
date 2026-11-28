@@ -1,0 +1,34 @@
+{
+  "id": "card-unpacker",
+  "name": "芥子解卡匣",
+  "summary": "纯本地解包 PNG、CHARX、JSON 角色卡、世界书与正则，一键投递千页旅馆、居民或图书馆，也可导出通用格式。",
+  "highlights": [
+    "零联网不上传，全部解包与头像压缩在手机本机完成",
+    "支持 PNG (ccv3/chara)、CHARX、V2/V3 JSON、世界书与显示正则多选合并",
+    "经小镇确认后一键送入千页旅馆、居民入住或图书馆世界书",
+    "可脱离小镇使用，支持导出通用中立 JSON 与 Markdown 供其他前端适配"
+  ],
+  "kind": "town-plugin",
+  "rating": "all",
+  "author": {
+    "name": "芥子 (Jiezi)"
+  },
+  "origin": "original",
+  "source": "https://github.com/VITASID57/card-unpacker",
+  "license": "MIT",
+  "version": "1.0.0",
+  "install": {
+    "package": "card-unpacker.mimi-app.json",
+    "sha256": "a9a09e44b2eaf1ce2b247c0d273ff74c775e673a554e5ea765b0568dce87c88b",
+    "pluginGuide": "https://github.com/VITASID57/card-unpacker/blob/main/integrations/mimi-town/README.md"
+  },
+  "tags": [
+    "角色卡",
+    "世界书",
+    "正则",
+    "千页旅馆",
+    "本地工具"
+  ],
+  "screenshot": "preview-mobile.png",
+  "updated": "2026-11-28"
+}
