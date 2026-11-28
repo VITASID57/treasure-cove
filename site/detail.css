@@ -4,7 +4,7 @@
 .sheet[open] { animation: sheet-in .56s var(--settle); }
 @keyframes sheet-in { from { opacity: 0; transform: translateY(28px) scale(.985); } }
 .sheet__scroll { height: 100%; overflow-y: auto; overscroll-behavior: contain; padding: calc(env(safe-area-inset-top, 0px) + 64px) var(--gutter) calc(env(safe-area-inset-bottom, 0px) + 40px); }
-.sheet__close { position: fixed; z-index: 3; top: calc(env(safe-area-inset-top, 0px) + 14px); right: var(--gutter); }
+.sheet__close { position: fixed; z-index: 3; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); top: calc(env(safe-area-inset-top, 0px) + 14px); right: var(--gutter); }
 .sheet__body { display: grid; gap: 22px; }
 /* 手机上先看名字和怎么用，截图放在步骤后面。 */
 @media (max-width: 819px) {
@@ -25,18 +25,20 @@
 .info__summary { color: var(--ink-soft); }
 .points { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
 .points li { position: relative; padding-left: 18px; font-size: 15px; }
-.points li::before { content: ""; position: absolute; left: 2px; top: .72em; width: 6px; height: 6px; border-radius: 50%; background: var(--primary); }
+.points li::before { content: ""; position: absolute; left: 2px; top: .72em; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
 
 .howto { padding: 18px; border-radius: 22px; background: var(--glass); border: 1px solid var(--glass-edge); box-shadow: 0 6px 20px var(--shade);
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
-.howto h3 { font-size: 17px; margin-bottom: 12px; }
+.howto__head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
+.howto h3 { font-size: 17px; }
+.howto__guide { border: 0; background: none; padding: 4px 0; font: inherit; font-size: 14px; color: var(--accent); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .howto ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; counter-reset: step; }
 .howto li { display: grid; grid-template-columns: 26px 1fr; gap: 12px; counter-increment: step; }
 .howto li::before { content: counter(step); width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-family: var(--mono); font-size: 12px;
   background: var(--primary); color: var(--primary-ink); }
 .howto p { font-size: 15px; padding-top: 1px; }
 .howto b { font-weight: 600; }
-.howto .path { display: inline; padding: 1px 8px; border-radius: 8px; background: color-mix(in srgb, var(--aura-2) 40%, transparent); font-size: 14px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.howto .path { display: inline; padding: 1px 8px; border-radius: 8px; background: color-mix(in srgb, var(--accent) 14%, transparent); font-size: 14px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .howto__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .howto__tip { margin-top: 14px; font-size: 13px; color: var(--ink-soft); }
 

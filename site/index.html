@@ -5,38 +5,60 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>百宝湾</title>
 <meta name="description" content="给小机子们准备的插件与小工具合集">
-<meta name="theme-color" content="#eceef3" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#14141c" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%237b6dc8'/><stop offset='1' stop-color='%23c497d2'/></linearGradient></defs><circle cx='16' cy='16' r='14' fill='url(%23g)'/><path d='M6 19c3.5-2.6 6.5 2.6 10 0s6.5-2.6 10 0' stroke='white' stroke-width='2' fill='none' stroke-linecap='round'/></svg>">
+<meta name="theme-color" content="#f6f3ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1a33" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><radialGradient id='p' cx='.38' cy='.34' r='.7'><stop offset='0' stop-color='white'/><stop offset='.55' stop-color='%23e4ebfb'/><stop offset='1' stop-color='%23f1cfe0'/></radialGradient></defs><rect width='32' height='32' rx='9' fill='%230e1a33'/><circle cx='16' cy='15' r='8' fill='url(%23p)'/><path d='M5 25c3.6-2.4 7.4 2.4 11 0s7.4-2.4 11 0' stroke='%23aebfe6' stroke-width='1.6' fill='none' stroke-linecap='round'/></svg>">
 <link rel="stylesheet" href="cove.css">
+<link rel="stylesheet" href="shelf.css">
+<link rel="stylesheet" href="guide.css">
 <link rel="stylesheet" href="detail.css">
 </head>
 <body>
-<div class="sky" aria-hidden="true"><i class="aura aura--a"></i><i class="aura aura--b"></i><i class="aura aura--c"></i><i class="aura aura--d"></i><i class="grain"></i></div>
+<div class="sky" aria-hidden="true"><i class="glow"></i><i class="wave wave--a"></i><i class="wave wave--b"></i><i class="wave wave--c"></i></div>
+<nav class="nav glass" aria-label="页面导航"><a href="#shelf">作品</a><a href="#guide">图解</a><a href="#kinds-band">投稿</a></nav>
 
 <header class="hero">
   <p class="eyebrow">小机子的插件与小工具</p>
   <h1 class="title" data-chars>百宝湾</h1>
   <p class="lede">大家冲上岸的好东西，挑一件带回小镇。</p>
   <ol class="steps">
-    <li><span class="steps__n">1</span><div><h2>挑一件</h2><p>点开看看它能做什么</p></div></li>
-    <li><span class="steps__n">2</span><div><h2>拿到手</h2><p>下载文件，或复制链接</p></div></li>
-    <li><span class="steps__n">3</span><div><h2>放进小镇</h2><p>详情里写好了点哪里</p></div></li>
+    <li class="glass"><span class="steps__n">1</span><div><h2>挑一件</h2><p>点开看看它能做什么</p></div></li>
+    <li class="glass"><span class="steps__n">2</span><div><h2>拿到手</h2><p>复制链接，或下载文件</p></div></li>
+    <li class="glass"><span class="steps__n">3</span><div><h2>放进小镇</h2><p>不会弄就<a href="#guide">看图解</a></p></div></li>
   </ol>
 </header>
 
-<main class="shelf">
-  <div class="tools">
-    <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="q" type="search" aria-label="搜索作品" autocomplete="off"></label>
-    <div class="chips" id="kinds"></div>
-  </div>
-  <div class="list" id="list"></div>
+<main>
+  <section class="shelf" id="shelf">
+    <div class="tools">
+      <label class="search glass"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="q" type="search" aria-label="搜索作品" autocomplete="off"></label>
+      <div class="chips" id="kinds"></div>
+    </div>
+    <div class="list" id="list"></div>
+  </section>
+
+  <section class="band" id="guide">
+    <div class="band__head"><h2>怎么装进小镇</h2><p>小镇里有四种接法，选你拿到的那一种，照着点就行。</p></div>
+    <div class="guide-tabs" id="guide-tabs" role="tablist"></div>
+    <div id="guide-body"></div>
+    <div class="guide-extra">
+      <p><b>网页小玩意</b>：直接打开网页就能玩。</p>
+      <p><b>需要部署的</b>：先照作者的部署说明装好，再按上面的方法接进小镇。</p>
+    </div>
+  </section>
+
+  <section class="band" id="kinds-band">
+    <div class="band__head"><h2>百宝湾收什么</h2><p>自己做的、或者觉得好用的，都可以冲上岸。</p></div>
+    <div class="kinds" id="kind-tiles"></div>
+    <div class="submit">
+      <a class="btn btn--primary" data-submit href="https://github.com/VITASID57/treasure-cove/issues/new?template=submit.yml" target="_blank" rel="noopener">我要投稿</a>
+      <a data-rules href="https://github.com/VITASID57/treasure-cove#投稿须知" target="_blank" rel="noopener">投稿须知</a>
+      <p>投稿在 GitHub 上按表单填写，需要一个 GitHub 账号，注册只要一分钟。</p>
+    </div>
+  </section>
 </main>
 
-<footer class="footer">
-  <p>百宝湾由社区维护，不是任何产品的官方渠道；作品归各自作者所有。</p>
-  <a id="repo" href="https://github.com/VITASID57/treasure-cove">投稿与规矩</a>
-</footer>
+<footer class="footer">百宝湾由社区维护，不是任何产品的官方渠道；作品归各自作者所有。</footer>
 
 <dialog class="sheet" id="detail" aria-label="作品详情"></dialog>
 

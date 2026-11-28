@@ -75,7 +75,7 @@ body:
   - type: checkboxes
     id: rules
     attributes:
-      label: 规矩
+      label: 投稿须知
       options:
         - label: 不涉及未成年人和真实存在的人
           required: true

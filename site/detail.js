@@ -12,10 +12,34 @@ function copyButton(label, text, done) {
 
 function packSteps(entry, add) {
   const i = entry.install; const url = new URL(i.package, location.href).href;
-  const sticker = entry.kind === 'sticker-pack';
-  add(['复制导入链接。'], copyButton('复制导入链接', url, '导入链接已复制'), download(sticker ? '下载表情包' : '下载气泡包', i.package));
-  add(['打开小镇，在 ', path(sticker ? '茶馆设置 → 我的表情 → 从链接导入表情包' : '茶馆设置 → 气泡样式 → 导入气泡包'), ' 粘贴。']);
-  return ['也可以在小镇「插件中心 → 社区扩展源」一键导入。', i.pluginGuide && link('使用说明', i.pluginGuide)];
+  if (entry.kind === 'sticker-pack') {
+    add(['复制导入链接。'], copyButton('复制导入链接', url, '导入链接已复制'));
+    add(['在茶馆打开 ', path('茶馆设置 → 我的表情 → 从链接导入表情包'), '，粘贴后点「导入」。']);
+    return ['也可以下载文件，在「我的表情 → 导入表情包文件」里选择。', [download('下载表情包', i.package), i.pluginGuide && link('使用说明', i.pluginGuide)]];
+  }
+  add(['下载气泡包。'], download('下载气泡包', i.package));
+  add(['在 ', path('茶馆设置 → 气泡样式 → 整理与打包 → 导入气泡包'), ' 里选择刚下载的文件。']);
+  return ['添加了百宝湾扩展源的话，在扩展源里点「导入气泡包」更省事。', [i.pluginGuide && link('使用说明', i.pluginGuide)]];
+}
+
+function pluginSteps(entry, add, alongside) {
+  const i = entry.install; const url = new URL(i.package, location.href).href;
+  if (alongside) {
+    add(['想在小镇里用：复制配套插件的链接，在 ', path('插件中心 → 功能插件'), ' 的「从插件链接获取」粘贴安装。'],
+      copyButton('复制插件链接', url, '插件链接已复制'), i.pluginGuide && link('插件使用说明', i.pluginGuide));
+    return ['电脑上也可以下载文件安装。', [download('下载插件文件', i.package)]];
+  }
+  add(['复制插件链接。'], copyButton('复制链接', url, '插件链接已复制'));
+  add(['打开小镇 ', path('插件中心 → 功能插件'), '，在「从插件链接获取」粘贴，点「获取并预览」。']);
+  add(['核对后点「安装插件」，装好就在「已安装」里。']);
+  return ['电脑上也可以下载文件，在「从本地文件安装」里选择。', [download('下载插件文件', i.package), i.pluginGuide && link('插件使用说明', i.pluginGuide)]];
+}
+
+/** 看图解：对应 guide.js 里的一种接法。 */
+function guideKey(entry) {
+  if (isAssetPack(entry)) return 'pack';
+  if (entry.install.package) return 'plugin';
+  return entry.install.mcpUrl ? 'mcp' : null;
 }
 
 /** 按作品实际提供的入口排出步骤；第一个按钮是主按钮。 */
@@ -28,30 +52,25 @@ function steps(entry) {
   if (i.webGuide) add(['部署好后，用浏览器打开自己的那一份。'], link('网页使用说明', i.webGuide));
   if (i.mcpUrl) {
     add(['复制 MCP 地址。'], copyButton('复制 MCP 地址', i.mcpUrl, 'MCP 地址已复制'));
-    add(['在支持远程 MCP 的客户端里粘贴。'], i.mcpGuide && link('MCP 接入说明', i.mcpGuide));
+    add(['打开小镇 ', path('插件中心 → 连接工具 (MCP)'), '，粘贴到「地址或配置」。'], i.mcpGuide && link('MCP 接入说明', i.mcpGuide));
   } else if (i.mcpGuide) add(['照说明连接自己的 MCP 地址。'], link('MCP 接入说明', i.mcpGuide));
   if (i.package && isAssetPack(entry)) tip = packSteps(entry, add);
-  else if (i.package && list.length) {
-    add(['想在小镇里用：下载小镇插件，在 ', path('插件中心 → 添加插件 → 从文件安装'), ' 导入。'],
-      download('下载小镇插件', i.package), i.pluginGuide && link('插件使用说明', i.pluginGuide));
-  } else if (i.package) {
-    add(['下载插件文件。'], download('下载插件', i.package));
-    add(['打开小镇，进 ', path('插件中心 → 添加插件 → 从文件安装'), '。']);
-    add(['选刚才下载的文件，确认后就能在插件中心打开它。']);
-    tip = [i.pluginGuide && link('插件使用说明', i.pluginGuide)];
-  }
+  else if (i.package) tip = pluginSteps(entry, add, list.length > 0);
   const first = list.find((step) => step.actions.length)?.actions[0];
   if (first) first.classList.add('btn--primary');
-  return { list, tip: tip.filter(Boolean) };
+  return { list, tip: tip.flat().filter(Boolean) };
 }
 
 function howto(entry) {
-  const { list, tip } = steps(entry);
-  return el('section', { className: 'howto' }, el('h3', { textContent: '怎么用' }),
+  const { list, tip } = steps(entry); const key = guideKey(entry);
+  const guide = key ? el('button', { className: 'howto__guide', type: 'button', textContent: '看图解' }) : null;
+  if (guide) guide.onclick = () => dispatchEvent(new CustomEvent('cove:guide', { detail: key }));
+  const notes = tip.filter((part) => typeof part === 'string'); const buttons = tip.filter((part) => typeof part !== 'string');
+  return el('section', { className: 'howto' }, el('div', { className: 'howto__head' }, el('h3', { textContent: '怎么用' }), guide),
     el('ol', {}, list.map((step) => el('li', {}, el('div', {}, el('p', {}, step.text),
       step.actions.length ? el('div', { className: 'howto__actions' }, step.actions) : null)))),
-    tip.length ? el('div', { className: 'howto__tip' }, tip.map((part) => typeof part === 'string' ? el('p', { textContent: part })
-      : el('div', { className: 'howto__actions' }, part))) : null);
+    notes.length || buttons.length ? el('div', { className: 'howto__tip' }, notes.map((text) => el('p', { textContent: text })),
+      buttons.length ? el('div', { className: 'howto__actions' }, buttons) : null) : null);
 }
 
 function more(entry) {

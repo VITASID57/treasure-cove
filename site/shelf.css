@@ -1,0 +1,54 @@
+/* 货架：搜索、分类、作品卡；以及「百宝湾收什么」和投稿。 */
+.shelf { max-width: 1040px; margin: 0 auto; padding: 0 var(--gutter); }
+.tools { position: sticky; top: 0; z-index: 5; display: grid; gap: 10px; padding: calc(env(safe-area-inset-top, 0px) + 10px) 0 12px; }
+.tools::before { content: ""; position: absolute; inset: 0 calc(-1 * var(--gutter)) -14px; z-index: -1;
+  background: linear-gradient(color-mix(in srgb, var(--sea-top) 92%, transparent) 70%, transparent); }
+.search { display: flex; align-items: center; gap: 8px; padding: 0 16px; min-height: 46px; border-radius: 999px; }
+.search svg { width: 18px; height: 18px; flex: none; fill: none; stroke: var(--ink-soft); stroke-width: 1.8; stroke-linecap: round; }
+.search input { flex: 1; min-width: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 16px; outline: none; }
+.chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 0; }
+.chips::-webkit-scrollbar { display: none; }
+.chips:empty { display: none; }
+.chip { flex: none; min-height: 36px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--glass-edge); background: var(--glass); color: var(--ink-soft);
+  font: inherit; font-size: 14px; cursor: pointer; }
+.chip[aria-pressed=true] { background: var(--primary); color: var(--primary-ink); border-color: transparent; box-shadow: var(--primary-glow); }
+.chip--deep[aria-pressed=true] { background: var(--deep); color: #fff; box-shadow: none; }
+.chip small { font-family: var(--mono); font-size: 11px; margin-left: 4px; opacity: .7; }
+
+.list { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); margin-top: 6px; }
+.item { position: relative; overflow: hidden; display: grid; grid-template-columns: 72px 1fr auto; gap: 14px; align-items: center; padding: 14px; border-radius: 24px;
+  cursor: pointer; text-align: left; font: inherit; color: inherit; width: 100%; background: var(--card);
+  opacity: 0; transform: translateY(14px); animation: rise .7s var(--settle) forwards; transition: transform .2s var(--settle); }
+.item::after { content: ""; position: absolute; inset: 0; background: var(--pearl); background-size: 260% 100%; background-position: 100% 0;
+  pointer-events: none; transition: background-position 1.2s var(--settle); }
+.item:hover::after { background-position: 0 0; }
+.item:active { transform: scale(.985); }
+@keyframes rise { to { opacity: 1; transform: none; } }
+.thumb { width: 72px; height: 72px; border-radius: 18px; overflow: hidden; display: grid; place-items: center;
+  background: linear-gradient(140deg, #cfdcf2, #f4dce9); box-shadow: inset 0 0 0 1px var(--glass-edge); }
+.thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.thumb b { font-family: var(--serif); font-size: 28px; color: #fff; text-shadow: 0 1px 6px rgba(20, 30, 70, .3); }
+.thumb--deep { background: linear-gradient(140deg, #1c2350, #5b3f7a); }
+.item__text { min-width: 0; }
+.item h2 { font-size: 17px; letter-spacing: .04em; }
+.item p { margin-top: 2px; font-size: 13.5px; color: var(--ink-soft); line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.item .kind { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 6px; font-family: var(--mono); font-size: 11px; letter-spacing: .1em; color: var(--ink-soft); }
+.item .get { pointer-events: none; }
+.empty { grid-column: 1 / -1; text-align: center; color: var(--ink-soft); padding: 56px 0; }
+
+/* 百宝湾收什么 */
+.kinds { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.kind-tile { display: grid; grid-template-columns: 44px 1fr auto; gap: 12px; align-items: center; padding: 14px 16px; border-radius: 20px;
+  text-align: left; font: inherit; color: inherit; cursor: pointer; width: 100%; }
+.kind-tile svg { width: 44px; height: 44px; padding: 10px; border-radius: 14px; background: var(--primary); fill: none; stroke: var(--primary-ink); stroke-width: 1.6;
+  stroke-linecap: round; stroke-linejoin: round; box-shadow: var(--primary-glow); }
+.kind-tile h3 { font-size: 16px; }
+.kind-tile p { font-size: 13px; color: var(--ink-soft); line-height: 1.5; }
+.kind-tile__count { font-family: var(--mono); font-size: 12px; color: var(--ink-soft); white-space: nowrap; }
+.kind-tile__count--open { color: var(--accent); font-family: var(--sans); }
+
+.submit { margin-top: 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+.submit a:not(.btn) { color: var(--ink-soft); font-size: 14px; text-underline-offset: 3px; }
+.submit p { flex-basis: 100%; font-size: 13px; color: var(--ink-soft); }
+
+@media (prefers-reduced-motion: reduce) { .item { animation: none; opacity: 1; transform: none; } }
